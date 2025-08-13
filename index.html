@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microbiology Learning Platform - English to German</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .topic-card {
+            transition: all 0.3s ease;
+        }
+        .topic-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .dictionary-item {
+            transition: background-color 0.2s ease;
+        }
+        .dictionary-item:hover {
+            background-color: #f3f4f6;
+        }
+        .note-card {
+            transition: all 0.3s ease;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .language-toggle {
+            transition: all 0.3s ease;
+        }
+        .sidebar-transition {
+            transition: transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-microscope text-2xl text-blue-600 mr-3"></i>
+                    <h1 class="text-xl font-bold text-gray-900">Microbiology Learning Platform</h1>
+                    <span class="ml-3 text-sm text-gray-500">English → German</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Language Toggle -->
+                    <div class="flex items-center bg-gray-100 rounded-lg p-1">
+                        <button id="langEn" class="language-toggle px-3 py-1 rounded-md text-sm font-medium bg-white text-gray-900 shadow-sm">
+                            EN
+                        </button>
+                        <button id="langDe" class="language-toggle px-3 py-1 rounded-md text-sm font-medium text-gray-600">
+                            DE
+                        </button>
+                    </div>
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobileMenuToggle" class="md:hidden p-2 rounded-md text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="relative">
+                <input type="text" id="topicSearch" placeholder="Search topics..." 
+                       class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex h-screen pt-16">
+        <!-- Sidebar -->
+        <div id="sidebar" class="w-80 bg-white border-r border-gray-200 overflow-y-auto sidebar-transition">
+            <!-- Dictionary Section -->
+            <div class="p-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900 mb-3">
+                    <i class="fas fa-book mr-2 text-blue-600"></i>
+                    Dictionary
+                </h3>
+                <div class="relative mb-4">
+                    <input type="text" id="dictionarySearch" placeholder="Search dictionary..." 
+                           class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                    <i class="fas fa-search absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                </div>
+                <div id="dictionaryResults" class="space-y-2 max-h-64 overflow-y-auto">
+                    <!-- Dictionary items will be populated here -->
+                </div>
+            </div>
+
+            <!-- Notes Section -->
+            <div class="p-4">
+                <h3 class="text-lg font-semibold text-gray-900 mb-3">
+                    <i class="fas fa-sticky-note mr-2 text-yellow-600"></i>
+                    Quick Notes
+                </h3>
+                <textarea id="notesArea" placeholder="Write your notes here..." 
+                          class="w-full h-32 p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"></textarea>
+                <div class="mt-2 flex justify-between items-center">
+                    <button id="saveNotes" class="px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm">
+                        Save Notes
+                    </button>
+                    <button id="clearNotes" class="px-3 py-1 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 text-sm">
+                        Clear
+                    </button>
+                </div>
+                <div id="savedNotes" class="mt-4 space-y-2">
+                    <!-- Saved notes will appear here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-y-auto">
+            <div class="max-w-4xl mx-auto p-6">
+                <!-- Topic Navigation -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Microbiology Topics</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="topicsGrid">
+                        <!-- Topics will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Content Area -->
+                <div id="contentArea" class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="text-center py-12">
+                        <i class="fas fa-microscope text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-600 mb-2">Welcome to Microbiology Learning Platform</h3>
+                        <p class="text-gray-500">Select a topic to start learning Microbiology in German</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Microbiology Topics Data
+        const microbiologyTopics = [
+            {
+                id: 'bacteria',
+                title: { en: 'Bacteriology', de: 'Bakteriologie' },
+                icon: 'fas fa-bacteria',
+                description: { en: 'Study of bacteria', de: 'Studium der Bakterien' },
+                content: {
+                    en: {
+                        title: 'Bacteriology',
+                        sections: [
+                            {
+                                title: 'Introduction to Bacteria',
+                                content: 'Bacteria are single-celled microorganisms that lack a nucleus and other membrane-bound organelles. They are among the earliest forms of life and can be found in nearly every environment on Earth.'
+                            },
+                            {
+                                title: 'Bacterial Structure',
+                                content: 'Bacterial cells typically consist of: cell wall, cell membrane, cytoplasm, nucleoid, ribosomes, and sometimes flagella or pili. The cell wall provides structural support and protection.'
+                            },
+                            {
+                                title: 'Classification',
+                                content: 'Bacteria can be classified by shape (cocci, bacilli, spirilla), staining properties (Gram-positive, Gram-negative), and oxygen requirements (aerobic, anaerobic).'
+                            },
+                            {
+                                title: 'Important Terms',
+                                terms: [
+                                    { en: 'Cell wall', de: 'Zellwand' },
+                                    { en: 'Flagellum', de: 'Geißel' },
+                                    { en: 'Binary fission', de: 'Binäre Spaltung' },
+                                    { en: 'Gram stain', de: 'Gram-Färbung' },
+                                    { en: 'Pathogen', de: 'Pathogen' }
+                                ]
+                            }
+                        ]
+                    },
+                    de: {
+                        title: 'Bakteriologie',
+                        sections: [
+                            {
+                                title: 'Einführung in Bakterien',
+                                content: 'Bakterien sind einzellige Mikroorganismen, die keinen Zellkern und andere membrangebundene Organellen besitzen. Sie gehören zu den frühesten Lebensformen und sind in fast jeder Umgebung auf der Erde zu finden.'
+                            },
+                            {
+                                title: 'Bakterielle Struktur',
+                                content: 'Bakterielle Zellen bestehen typischerweise aus: Zellwand, Zellmembran, Zytoplasma, Nukleoid, Ribosomen und manchmal Geißeln oder Pili. Die Zellwand bietet strukturelle Unterstützung und Schutz.'
+                            },
+                            {
+                                title: 'Klassifizierung',
+                                content: 'Bakterien können nach Form (Kokken, Bazillen, Spirillen), Färbeeigenschaften (Gram-positiv, Gram-negativ) und Sauerstoffanforderungen (aerob, anaerob) klassifiziert werden.'
+                            },
+                            {
+                                title: 'Wichtige Begriffe',
+                                terms: [
+                                    { en: 'Cell wall', de: 'Zellwand' },
+                                    { en: 'Flagellum', de: 'Geißel' },
+                                    { en: 'Binary fission', de: 'Binäre Spaltung' },
+                                    { en: 'Gram stain', de: 'Gram-Färbung' },
+                                    { en: 'Pathogen', de: 'Pathogen' }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                id: 'virology',
+                title: { en: 'Virology', de: 'Virologie' },
+                icon: 'fas fa-virus',
+                description: { en: 'Study of viruses', de: 'Studium der Viren' },
+                content: {
+                    en: {
+                        title: 'Virology',
+                        sections: [
+                            {
+                                title: 'Introduction to Viruses',
+                                content: 'Viruses are small infectious agents that replicate only inside the living cells of organisms. They consist of genetic material (DNA or RNA) surrounded by a protein coat called a capsid.'
+                            },
+                            {
+                                title: 'Viral Structure',
+                                content: 'Viruses have a simple structure: genetic material (DNA or RNA), capsid (protein coat), and sometimes an envelope derived from the host cell membrane.'
+                            },
+                            {
+                                title: 'Viral Replication',
+                                content: 'The viral replication cycle includes: attachment, penetration, uncoating, replication, assembly, and release. This cycle can occur in lytic or lysogenic pathways.'
+                            },
+                            {
+                                title: 'Important Terms',
+                                terms: [
+                                    { en: 'Capsid', de: 'Kapsid' },
+                                    { en: 'Envelope', de: 'Hülle' },
+                                    { en: 'Host cell', de: 'Wirtszelle' },
+                                    { en: 'Lytic cycle', de: 'Lysezyklus' },
+                                    { en: 'Vaccine', de: 'Impfstoff' }
+                                ]
+                            }
+                        ]
+                    },
+                    de: {
+                        title: 'Virologie',
+                        sections: [
+                            {
+                                title: 'Einführung in Viren',
+                                content: 'Viren sind kleine Infektionserreger, die sich nur innerhalb der lebenden Zellen von Organismen vermehren. Sie bestehen aus genetischem Material (DNA oder RNA), umhüllt von einer Proteinhülle, dem Kapsid.'
+                            },
+                            {
+                                title: 'Virale Struktur',
+                                content: 'Viren haben eine einfache Struktur: genetisches Material (DNA oder RNA), Kapsid (Proteinhülle) und manchmal eine Hülle, die von der Wirtszellmembran abstammt.'
+                            },
+                            {
+                                title: 'Virale Replikation',
+                                content: 'Der virale Replikationszyklus umfasst: Anheftung, Penetration, Entkleidung, Replikation, Zusammenbau und Freisetzung. Dieser Zyklus kann auf lytischem oder lysogenem Weg erfolgen.'
+                            },
+                            {
+                                title: 'Wichtige Begriffe',
+                                terms: [
+                                    { en: 'Capsid', de: 'Kapsid' },
+                                    { en: 'Envelope', de: 'Hülle' },
+                                    { en: 'Host cell', de: 'Wirtszelle' },
+                                    { en: 'Lytic cycle', de: 'Lysezyklus' },
+                                    { en: 'Vaccine', de: 'Impfstoff' }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                id: 'mycology',
+                title: { en: 'Mycology', de: 'Mykologie' },
+                icon: 'fas fa-seedling',
+                description: { en: 'Study of fungi', de: 'Studium der Pilze' },
+                content: {
+                    en: {
+                        title: 'Mycology',
+                        sections: [
+                            {
+                                title: 'Introduction to Fungi',
+                                content: 'Fungi are eukaryotic organisms that include yeasts, molds, and mushrooms. They play crucial roles in decomposition, nutrient cycling, and as pathogens in plants and animals.'
+                            },
+                            {
+                                title: 'Fungal Structure',
+                                content: 'Fungi have a cell wall made of chitin, and their basic structural unit is the hypha. A mass of hyphae is called mycelium. They reproduce through spores.'
+                            },
+                            {
+                                title: 'Classification',
+                                content: 'Fungi are classified into major groups: Zygomycota, Ascomycota, Basidiomycota, and Deuteromycota based on their reproductive structures and life cycles.'
+                            },
+                            {
+                                title: 'Important Terms',
+                                terms: [
+                                    { en: 'Hypha', de: 'Hyphen' },
+                                    { en: 'Mycelium', de: 'Myzel' },
+                                    { en: 'Spore', de: 'Spore' },
+                                    { en: 'Chitin', de: 'Chitin' },
+                                    { en: 'Yeast', de: 'Hefe' }
+                                ]
+                            }
+                        ]
+                    },
+                    de: {
+                        title: 'Mykologie',
+                        sections: [
+                            {
+                                title: 'Einführung in Pilze',
+                                content: 'Pilze sind eukaryotische Organismen, die Hefen, Schimmelpilze und Pilze umfassen. Sie spielen eine entscheidende Rolle bei der Zersetzung, dem Nährstoffkreislauf und als Krankheitserreger bei Pflanzen und Tieren.'
+                            },
+                            {
+                                title: 'Pilzstruktur',
+                                content: 'Pilze haben eine aus Chitin bestehende Zellwand, und ihre grundlegende Struktureinheit ist die Hyphe. Eine Masse von Hyphen wird Myzel genannt. Sie vermehren sich durch Sporen.'
+                            },
+                            {
+                                title: 'Klassifizierung',
+                                content: 'Pilze werden in Hauptgruppen eingeteilt: Zygomycota, Ascomycota, Basidiomycota und Deuteromycota, basierend auf ihren Fortpflanzungsstrukturen und Lebenszyklen.'
+                            },
+                            {
+                                title: 'Wichtige Begriffe',
+                                terms: [
+                                    { en: 'Hypha', de: 'Hyphen' },
+                                    { en: 'Mycelium', de: 'Myzel' },
+                                    { en: 'Spore', de: 'Spore' },
+                                    { en: 'Chitin', de: 'Chitin' },
+                                    { en: 'Yeast', de: 'Hefe' }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                id: 'parasitology',
+                title: { en: 'Parasitology', de: 'Parasitologie' },
+                icon: 'fas fa-bug',
+                description: { en: 'Study of parasites', de: 'Studium der Parasiten' },
+                content: {
+                    en: {
+                        title: 'Parasitology',
+                        sections: [
+                            {
+                                title: 'Introduction to Parasites',
+                                content: 'Parasites are organisms that live on or in a host organism and get their food from or at the expense of their host. They include protozoa, helminths, and ectoparasites.'
+                            },
+                            {
+                                title: 'Types of Parasites',
+                                content: 'Parasites can be classified as: protozoa (single-celled), helminths (worms), and ectoparasites (live on the surface of hosts). Each type has different life cycles and transmission methods.'
+                            },
+                            {
+                                title: 'Host-Parasite Relationship',
+                                content: 'The relationship between parasites and hosts can be complex, involving various adaptations for survival, transmission, and evasion of the host immune system.'
+                            },
+                            {
+                                title: 'Important Terms',
+                                terms: [
+                                    { en: 'Host', de: 'Wirt' },
+                                    { en: 'Vector', de: 'Vektor' },
+                                    { en: 'Life cycle', de: 'Lebenszyklus' },
+                                    { en: 'Infestation', de: 'Befall' },
+                                    { en: 'Protozoa', de: 'Protozoen' }
+                                ]
+                            }
+                        ]
+                    },
+                    de: {
+                        title: 'Parasitologie',
+                        sections: [
+                            {
+                                title: 'Einführung in Parasiten',
+                                content: 'Parasiten sind Organismen, die auf oder in einem Wirtsorganismus leben und ihre Nahrung vom oder auf Kosten ihres Wirts erhalten. Sie umfassen Protozoen, Helminthen und Ektoparasiten.'
+                            },
+                            {
+                                title: 'Arten von Parasiten',
+                                content: 'Parasiten können klassifiziert werden als: Protozoen (einzellig), Helminthen (Würmer) und Ektoparasiten (leben auf der Oberfläche von Wirten). Jede Art hat unterschiedliche Lebenszyklen und Übertragungsmethoden.'
+                            },
+                            {
+                                title: 'Wirt-Parasit-Beziehung',
+                                content: 'Die Beziehung zwischen Parasiten und Wirten kann komplex sein und beinhaltet verschiedene Anpassungen für das Überleben, die Übertragung und die Umgehung des Immunsystems des Wirts.'
+                            },
+                            {
+                                title: 'Wichtige Begriffe',
+                                terms: [
+                                    { en: 'Host', de: 'Wirt' },
+                                    { en: 'Vector', de: 'Vektor' },
+                                    { en: 'Life cycle', de: 'Lebenszyklus' },
+                                    { en: 'Infestation', de: 'Befall' },
+                                    { en: 'Protozoa', de: 'Protozoen' }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                id: 'immunology',
+                title: { en: 'Immunology', de: 'Immunologie' },
+                icon: 'fas fa-shield-virus',
+                description: { en: 'Study of immune system', de: 'Studium des Immunsystems' },
+                content: {
+                    en: {
+                        title: 'Immunology',
+                        sections: [
+                            {
+                                title: 'Introduction to Immunology',
+                                content: 'Immunology is the study of the immune system, which protects organisms from infection through various lines of defense. It includes innate and adaptive immune responses.'
+                            },
+                            {
+                                title: 'Immune System Components',
+                                content: 'The immune system consists of physical barriers, innate immune cells (phagocytes, NK cells), adaptive immune cells (T cells, B cells), and various proteins (antibodies, cytokines).'
+                            },
+                            {
+                                title: 'Immune Response',
+                                content: 'The immune response involves recognition of pathogens, activation of immune cells, and elimination of threats. Memory cells provide long-term protection against future infections.'
+                            },
+                            {
+                                title: 'Important Terms',
+                                terms: [
+                                    { en: 'Antibody', de: 'Antikörper' },
+                                    { en: 'Antigen', de: 'Antigen' },
+                                    { en: 'Lymphocyte', de: 'Lymphozyt' },
+                                    { en: 'Phagocytosis', de: 'Phagozytose' },
+                                    { en: 'Vaccination', de: 'Impfung' }
+                                ]
+                            }
+                        ]
+                    },
+                    de: {
+                        title: 'Immunologie',
+                        sections: [
+                            {
+                                title: 'Einführung in die Immunologie',
+                                content: 'Die Immunologie ist das Studium des Immunsystems, das Organismen durch verschiedene Abwehrlinien vor Infektionen schützt. Sie umfasst angeborene und adaptive Immunantworten.'
+                            },
+                            {
+                                title: 'Komponenten des Immunsystems',
+                                content: 'Das Immunsystem besteht aus physikalischen Barrieren, angeborenen Immunzellen (Phagozyten, NK-Zellen), adaptiven Immunzellen (T-Zellen, B-Zellen) und verschiedenen Proteinen (Antikörper, Zytokine).'
+                            },
+                            {
+                                title: 'Immunantwort',
+                                content: 'Die Immunantwort beinhaltet die Erkennung von Krankheitserregern, die Aktivierung von Immunzellen und die Beseitigung von Bedrohungen. Gedächtniszellen bieten langfristigen Schutz vor zukünftigen Infektionen.'
+                            },
+                            {
+                                title: 'Wichtige Begriffe',
+                                terms: [
+                                    { en: 'Antibody', de: 'Antikörper' },
+                                    { en: 'Antigen', de: 'Antigen' },
+                                    { en: 'Lymphocyte', de: 'Lymphozyt' },
+                                    { en: 'Phagocytosis', de: 'Phagozytose' },
+                                    { en: 'Vaccination', de: 'Impfung' }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                id: 'microbial-genetics',
+                title: { en: 'Microbial Genetics', de: 'Mikrobielle Genetik' },
+                icon: 'fas fa-dna',
+                description: { en: 'Genetics of microorganisms', de: 'Genetik der Mikroorganismen' },
+                content: {
+                    en: {
+                        title: 'Microbial Genetics',
+                        sections: [
+                            {
+                                title: 'Introduction to Microbial Genetics',
+                                content: 'Microbial genetics is the study of how genes are organized and regulated in microorganisms. It includes the mechanisms of heredity, gene expression, and genetic variation.'
+                            },
+                            {
+                                title: 'Bacterial Genetics',
+                                content: 'Bacterial genetics involves the study of DNA replication, transcription, translation, and gene regulation. Bacteria have circular chromosomes and can exchange genetic material through horizontal gene transfer.'
+                            },
+                            {
+                                title: 'Genetic Variation',
+                                content: 'Genetic variation in microorganisms occurs through mutation, conjugation, transformation, and transduction. These processes contribute to adaptation and evolution.'
+                            },
+                            {
+                                title: 'Important Terms',
+                                terms: [
+                                    { en: 'Mutation', de: 'Mutation' },
+                                    { en: 'Conjugation', de: 'Konjugation' },
+                                    { en: 'Transformation', de: 'Transformation' },
+                                    { en: 'Transduction', de: 'Transduktion' },
+                                    { en: 'Plasmid', de: 'Plasmid' }
+                                ]
+                            }
+                        ]
+                    },
+                    de: {
+                        title: 'Mikrobielle Genetik',
+                        sections: [
+                            {
+                                title: 'Einführung in die mikrobielle Genetik',
+                                content: 'Die mikrobielle Genetik ist das Studium, wie Gene in Mikroorganismen organisiert und reguliert werden. Sie umfasst die Mechanismen der Vererbung, Genexpression und genetischen Variation.'
+                            },
+                            {
+                                title: 'Bakterielle Genetik',
+                                content: 'Die bakterielle Genetik beinhaltet das Studium der DNA-Replikation, Transkription, Translation und Genregulation. Bakterien haben zirkuläre Chromosomen und können genetisches Material durch horizontalen Gentransfer austauschen.'
+                            },
+                            {
+                                title: 'Genetische Variation',
+                                content: 'Genetische Variation in Mikroorganismen erfolgt durch Mutation, Konjugation, Transformation und Transduktion. Diese Prozesse tragen zur Anpassung und Evolution bei.'
+                            },
+                            {
+                                title: 'Wichtige Begriffe',
+                                terms: [
+                                    { en: 'Mutation', de: 'Mutation' },
+                                    { en: 'Conjugation', de: 'Konjugation' },
+                                    { en: 'Transformation', de: 'Transformation' },
+                                    { en: 'Transduction', de: 'Transduktion' },
+                                    { en: 'Plasmid', de: 'Plasmid' }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            }
+        ];
+
+        // Dictionary Data
+        const dictionaryData = [
+            { en: 'Microorganism', de: 'Mikroorganismus' },
+            { en: 'Bacteria', de: 'Bakterien' },
+            { en: 'Virus', de: 'Virus' },
+            { en: 'Fungus', de: 'Pilz' },
+            { en: 'Parasite', de: 'Parasit' },
+            { en: 'Cell', de: 'Zelle' },
+            { en: 'Nucleus', de: 'Zellkern' },
+            { en: 'Membrane', de: 'Membran' },
+            { en: 'Cell wall', de: 'Zellwand' },
+            { en: 'Cytoplasm', de: 'Zytoplasma' },
+            { en: 'DNA', de: 'DNA' },
+            { en: 'RNA', de: 'RNA' },
+            { en: 'Protein', de: 'Protein' },
+            { en: 'Enzyme', de: 'Enzym' },
+            { en: 'Metabolism', de: 'Stoffwechsel' },
+            { en: 'Reproduction', de: 'Fortpflanzung' },
+            { en: 'Growth', de: 'Wachstum' },
+            { en: 'Division', de: 'Teilung' },
+            { en: 'Colony', de: 'Kolonie' },
+            { en: 'Culture', de: 'Kultur' },
+            { en: 'Medium', de: 'Nährmedium' },
+            { en: 'Sterile', de: 'Steril' },
+            { en: 'Contamination', de: 'Kontamination' },
+            { en: 'Infection', de: 'Infektion' },
+            { en: 'Pathogen', de: 'Pathogen' },
+            { en: 'Host', de: 'Wirt' },
+            { en: 'Immune system', de: 'Immunsystem' },
+            { en: 'Antibody', de: 'Antikörper' },
+            { en: 'Antigen', de: 'Antigen' },
+            { en: 'Vaccine', de: 'Impfstoff' },
+            { en: 'Antibiotic', de: 'Antibiotikum' },
+            { en: 'Resistance', de: 'Resistenz' },
+            { en: 'Gram-positive', de: 'Gram-positiv' },
+            { en: 'Gram-negative', de: 'Gram-negativ' },
+            { en: 'Staining', de: 'Färbung' },
+            { en: 'Microscope', de: 'Mikroskop' },
+            { en: 'Magnification', de: 'Vergrößerung' },
+            { en: 'Resolution', de: 'Auflösung' },
+            { en: 'Species', de: 'Art' },
+            { en: 'Genus', de: 'Gattung' },
+            { en: 'Family', de: 'Familie' },
+            { en: 'Order', de: 'Ordnung' },
+            { en: 'Class', de: 'Klasse' },
+            { en: 'Phylum', de: 'Stamm' },
+            { en: 'Kingdom', de: 'Reich' },
+            { en: 'Taxonomy', de: 'Taxonomie' },
+            { en: 'Classification', de: 'Klassifizierung' },
+            { en: 'Identification', de: 'Identifizierung' },
+            { en: 'Diagnosis', de: 'Diagnose' },
+            { en: 'Epidemiology', de: 'Epidemiologie' },
+            { en: 'Pandemic', de: 'Pandemie' },
+            { en: 'Endemic', de: 'Endemisch' },
+            { en: 'Outbreak', de: 'Ausbruch' },
+            { en: 'Quarantine', de: 'Quarantäne' },
+            { en: 'Sanitation', de: 'Hygiene' },
+            { en: 'Disinfection', de: 'Desinfektion' },
+            { en: 'Sterilization', de: 'Sterilisation' },
+            { en: 'Autoclave', de: 'Autoklav' },
+            { en: 'Incubation', de: 'Inkubation' },
+            { en: 'Temperature', de: 'Temperatur' },
+            { en: 'pH', de: 'pH-Wert' },
+            { en: 'Oxygen', de: 'Sauerstoff' },
+            { en: 'Aerobic', de: 'Aerob' },
+            { en: 'Anaerobic', de: 'Anaerob' },
+            { en: 'Facultative', de: 'Fakultativ' },
+            { en: 'Obligate', de: 'Obligat' },
+            { en: 'Motility', de: 'Motilität' },
+            { en: 'Flagellum', de: 'Geißel' },
+            { en: 'Pilus', de: 'Pilus' },
+            { en: 'Capsule', de: 'Kapsel' },
+            { en: 'Spore', de: 'Spore' },
+            { en: 'Endospore', de: 'Endospore' },
+            { en: 'Germination', de: 'Keimung' },
+            { en: 'Symbiosis', de: 'Symbiose' },
+            { en: 'Commensalism', de: 'Kommensalismus' },
+            { en: 'Mutualism', de: 'Mutualismus' },
+            { en: 'Parasitism', de: 'Parasitismus' },
+            { en: 'Predation', de: 'Prädation' },
+            { en: 'Competition', de: 'Konkurrenz' },
+            { en: 'Amensalism', de: 'Amensalismus' },
+            { en: 'Biofilm', de: 'Biofilm' },
+            { en: 'Planktonic', de: 'Planktonisch' },
+            { en: 'Sessile', de: 'Sessil' },
+            { en: 'Aggregation', de: 'Aggregation' },
+            { en: 'Quorum sensing', de: 'Quorum Sensing' },
+            { en: 'Bioluminescence', de: 'Biolumineszenz' },
+            { en: 'Bioremediation', de: 'Bioremediation' },
+            { en: 'Fermentation', de: 'Fermentation' },
+            { en: 'Biotechnology', de: 'Biotechnologie' },
+            { en: 'Genetic engineering', de: 'Gentechnik' },
+            { en: 'Recombinant DNA', de: 'Rekombinante DNA' },
+            { en: 'Cloning', de: 'Klonierung' },
+            { en: 'PCR', de: 'PCR' },
+            { en: 'Sequencing', de: 'Sequenzierung' },
+            { en: 'Genome', de: 'Genom' },
+            { en: 'Proteome', de: 'Proteom' },
+            { en: 'Metabolome', de: 'Metabolom' },
+            { en: 'Microbiome', de: 'Mikrobiom' },
+            { en: 'Microbiota', de: 'Mikrobiota' },
+            { en: 'Flora', de: 'Flora' },
+            { en: 'Normal flora', de: 'Normale Flora' },
+            { en: 'Opportunistic', de: 'Opportunistisch' },
+            { en: 'Virulence', de: 'Virulenz' },
+            { en: 'Toxin', de: 'Toxin' },
+            { en: 'Exotoxin', de: 'Exotoxin' },
+            { en: 'Endotoxin', de: 'Endotoxin' },
+            { en: 'Enterotoxin', de: 'Enterotoxin' },
+            { en: 'Neurotoxin', de: 'Neurotoxin' },
+            { en: 'Cytotoxin', de: 'Zytotoxin' },
+            { en: 'Hemolysin', de: 'Hämolysin' },
+            { en: 'Coagulase', de: 'Koagulase' },
+            { en: 'Hyaluronidase', de: 'Hyaluronidase' },
+            { en: 'Streptokinase', de: 'Streptokinase' },
+            { en: 'Collagenase', de: 'Kollagenase' },
+            { en: 'Lecithinase', de: 'Lecithinase' },
+            { en: 'Hemagglutinin', de: 'Hämagglutinin' },
+            { en: 'Adhesin', de: 'Adhäsin' },
+            { en: 'Invasin', de: 'Invasin' },
+            { en: 'Capsule', de: 'Kapsel' },
+            { en: 'Slime layer', de: 'Schleimschicht' },
+            { en: 'Glycocalyx', de: 'Glykokalyx' },
+            { en: 'Biofilm', de: 'Biofilm' },
+            { en: 'Fimbriae', de: 'Fimbrien' },
+            { en: 'Pili', de: 'Pili' },
+            { en: 'Flagella', de: 'Flagellen' },
+            { en: 'Axial filament', de: 'Axialfilament' },
+            { en: 'Periplasmic space', de: 'Periplasmatischer Raum' },
+            { en: 'Outer membrane', de: 'Außenmembran' },
+            { en: 'Inner membrane', de: 'Innenmembran' },
+            { en: 'Peptidoglycan', de: 'Peptidoglycan' },
+            { en: 'Teichoic acid', de: 'Teichonsäure' },
+            { en: 'Lipopolysaccharide', de: 'Lipopolysaccharid' },
+            { en: 'Lipoprotein', de: 'Lipoprotein' },
+            { en: 'Porin', de: 'Porin' },
+            { en: 'Transport protein', de: 'Transportprotein' },
+            { en: 'Receptor', de: 'Rezeptor' },
+            { en: 'Signal transduction', de: 'Signaltransduktion' },
+            { en: 'Chemotaxis', de: 'Chemotaxis' },
+            { en: 'Phototaxis', de: 'Phototaxis' },
+            { en: 'Magnetotaxis', de: 'Magnetotaxis' },
+            { en: 'Aerotaxis', de: 'Aerotaxis' },
+            { en: 'Thermotaxis', de: 'Thermotaxis' },
+            { en: 'Osmotaxis', de: 'Osmotaxis' },
+            { en: 'Rheotaxis', de: 'Rheotaxis' },
+            { en: 'Galvanotaxis', de: 'Galvanotaxis' },
+            { en: 'Thigmotaxis', de: 'Thigmotaxis' }
+        ];
+
+        // Global variables
+        let currentLanguage = 'en';
+        let currentTopic = null;
+        let savedNotes = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTopics();
+            initializeDictionary();
+            initializeLanguageToggle();
+            initializeSearch();
+            initializeNotes();
+            loadSavedNotes();
+        });
+
+        // Initialize topics
+        function initializeTopics() {
+            const topicsGrid = document.getElementById('topicsGrid');
+            topicsGrid.innerHTML = '';
+
+            microbiologyTopics.forEach(topic => {
+                const topicCard = document.createElement('div');
+                topicCard.className = 'topic-card bg-white rounded-lg shadow-sm border border-gray-200 p-6 cursor-pointer';
+                topicCard.innerHTML = `
+                    <div class="flex items-center mb-4">
+                        <i class="${topic.icon} text-2xl text-blue-600 mr-3"></i>
+                        <h3 class="text-lg font-semibold text-gray-900">${topic.title[currentLanguage]}</h3>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">${topic.description[currentLanguage]}</p>
+                    <div class="flex items-center text-blue-600 text-sm font-medium">
+                        <span>Learn more</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                `;
+                topicCard.addEventListener('click', () => loadTopic(topic));
+                topicsGrid.appendChild(topicCard);
+            });
+        }
+
+        // Load topic content
+        function loadTopic(topic) {
+            currentTopic = topic;
+            const contentArea = document.getElementById('contentArea');
+            const content = topic.content[currentLanguage];
+            
+            let html = `
+                <div class="fade-in">
+                    <div class="flex items-center mb-6">
+                        <i class="${topic.icon} text-3xl text-blue-600 mr-4"></i>
+                        <h2 class="text-2xl font-bold text-gray-900">${content.title}</h2>
+                    </div>
+            `;
+
+            content.sections.forEach(section => {
+                html += `
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">${section.title}</h3>
+                        <div class="prose max-w-none">
+                            <p class="text-gray-700 leading-relaxed">${section.content}</p>
+                        </div>
+                `;
+
+                if (section.terms) {
+                    html += `
+                        <div class="mt-6 bg-blue-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-blue-900 mb-3">Key Terms:</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    `;
+                    section.terms.forEach(term => {
+                        html += `
+                            <div class="flex justify-between items-center bg-white rounded-md p-3 shadow-sm">
+                                <span class="font-medium text-gray-900">${term.en}</span>
+                                <span class="text-blue-600 font-medium">${term.de}</span>
+                            </div>
+                        `;
+                    });
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                }
+
+                html += `
+                    </div>
+                `;
+            });
+
+            html += `
+                    <div class="mt-8 flex justify-between items-center">
+                        <button onclick="backToTopics()" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Back to Topics
+                        </button>
+                        <div class="text-sm text-gray-500">
+                            <i class="fas fa-language mr-1"></i>
+                            ${currentLanguage === 'en' ? 'English' : 'Deutsch'}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            contentArea.innerHTML = html;
+        }
+
+        // Back to topics
+        function backToTopics() {
+            const contentArea = document.getElementById('contentArea');
+            contentArea.innerHTML = `
+                <div class="text-center py-12 fade-in">
+                    <i class="fas fa-microscope text-6xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-600 mb-2">Welcome to Microbiology Learning Platform</h3>
+                    <p class="text-gray-500">Select a topic to start learning Microbiology in German</p>
+                </div>
+            `;
+        }
+
+        // Initialize dictionary
+        function initializeDictionary() {
+            const dictionarySearch = document.getElementById('dictionarySearch');
+            const dictionaryResults = document.getElementById('dictionaryResults');
+
+            function displayDictionaryResults(terms) {
+                dictionaryResults.innerHTML = '';
+                terms.forEach(term => {
+                    const item = document.createElement('div');
+                    item.className = 'dictionary-item p-3 rounded-lg border border-gray-200 cursor-pointer';
+                    item.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium text-gray-900">${term.en}</span>
+                            <span class="text-blue-600 font-medium">${term.de}</span>
+                        </div>
+                    `;
+                    dictionaryResults.appendChild(item);
+                });
+            }
+
+            // Show all terms initially
+            displayDictionaryResults(dictionaryData);
+
+            // Search functionality
+            dictionarySearch.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const filteredTerms = dictionaryData.filter(term => 
+                    term.en.toLowerCase().includes(searchTerm) || 
+                    term.de.toLowerCase().includes(searchTerm)
+                );
+                displayDictionaryResults(filteredTerms);
+            });
+        }
+
+        // Initialize language toggle
+        function initializeLanguageToggle() {
+            const langEn = document.getElementById('langEn');
+            const langDe = document.getElementById('langDe');
+
+            langEn.addEventListener('click', function() {
+                currentLanguage = 'en';
+                updateLanguageButtons();
+                updateContent();
+            });
+
+            langDe.addEventListener('click', function() {
+                currentLanguage = 'de';
+                updateLanguageButtons();
+                updateContent();
+            });
+        }
+
+        // Update language buttons
+        function updateLanguageButtons() {
+            const langEn = document.getElementById('langEn');
+            const langDe = document.getElementById('langDe');
+
+            if (currentLanguage === 'en') {
+                langEn.className = 'language-toggle px-3 py-1 rounded-md text-sm font-medium bg-white text-gray-900 shadow-sm';
+                langDe.className = 'language-toggle px-3 py-1 rounded-md text-sm font-medium text-gray-600';
+            } else {
+                langEn.className = 'language-toggle px-3 py-1 rounded-md text-sm font-medium text-gray-600';
+                langDe.className = 'language-toggle px-3 py-1 rounded-md text-sm font-medium bg-white text-gray-900 shadow-sm';
+            }
+        }
+
+        // Update content based on language
+        function updateContent() {
+            initializeTopics();
+            if (currentTopic) {
+                loadTopic(currentTopic);
+            }
+        }
+
+        // Initialize search
+        function initializeSearch() {
+            const topicSearch = document.getElementById('topicSearch');
+            topicSearch.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const filteredTopics = microbiologyTopics.filter(topic => 
+                    topic.title.en.toLowerCase().includes(searchTerm) || 
+                    topic.title.de.toLowerCase().includes(searchTerm) ||
+                    topic.description.en.toLowerCase().includes(searchTerm) ||
+                    topic.description.de.toLowerCase().includes(searchTerm)
+                );
+                displayFilteredTopics(filteredTopics);
+            });
+        }
+
+        // Display filtered topics
+        function displayFilteredTopics(topics) {
+            const topicsGrid = document.getElementById('topicsGrid');
+            topicsGrid.innerHTML = '';
+
+            topics.forEach(topic => {
+                const topicCard = document.createElement('div');
+                topicCard.className = 'topic-card bg-white rounded-lg shadow-sm border border-gray-200 p-6 cursor-pointer';
+                topicCard.innerHTML = `
+                    <div class="flex items-center mb-4">
+                        <i class="${topic.icon} text-2xl text-blue-600 mr-3"></i>
+                        <h3 class="text-lg font-semibold text-gray-900">${topic.title[currentLanguage]}</h3>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">${topic.description[currentLanguage]}</p>
+                    <div class="flex items-center text-blue-600 text-sm font-medium">
+                        <span>Learn more</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                `;
+                topicCard.addEventListener('click', () => loadTopic(topic));
+                topicsGrid.appendChild(topicCard);
+            });
+        }
+
+        // Initialize notes
+        function initializeNotes() {
+            const notesArea = document.getElementById('notesArea');
+            const saveNotes = document.getElementById('saveNotes');
+            const clearNotes = document.getElementById('clearNotes');
+
+            saveNotes.addEventListener('click', function() {
+                const noteText = notesArea.value.trim();
+                if (noteText) {
+                    const note = {
+                        id: Date.now(),
+                        text: noteText,
+                        timestamp: new Date().toLocaleString()
+                    };
+                    savedNotes.push(note);
+                    saveNotesToStorage();
+                    displaySavedNotes();
+                    notesArea.value = '';
+                }
+            });
+
+            clearNotes.addEventListener('click', function() {
+                notesArea.value = '';
+            });
+        }
+
+        // Save notes to storage
+        function saveNotesToStorage() {
+            localStorage.setItem('microbiologyNotes', JSON.stringify(savedNotes));
+        }
+
+        // Load saved notes
+        function loadSavedNotes() {
+            const stored = localStorage.getItem('microbiologyNotes');
+            if (stored) {
+                savedNotes = JSON.parse(stored);
+                displaySavedNotes();
+            }
+        }
+
+        // Display saved notes
+        function displaySavedNotes() {
+            const savedNotesDiv = document.getElementById('savedNotes');
+            savedNotesDiv.innerHTML = '';
+
+            savedNotes.forEach(note => {
+                const noteCard = document.createElement('div');
+                noteCard.className = 'note-card bg-yellow-50 border border-yellow-200 rounded-lg p-3';
+                noteCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs text-gray-500">${note.timestamp}</span>
+                        <button onclick="deleteNote(${note.id})" class="text-red-500 hover:text-red-700">
+                            <i class="fas fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-700">${note.text}</p>
+                `;
+                savedNotesDiv.appendChild(noteCard);
+            });
+        }
+
+        // Delete note
+        function deleteNote(noteId) {
+            savedNotes = savedNotes.filter(note => note.id !== noteId);
+            saveNotesToStorage();
+            displaySavedNotes();
+        }
+
+        // Mobile menu toggle
+        document.getElementById('mobileMenuToggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        });
+    </script>
+</body>
+</html>
